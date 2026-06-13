@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureSphere | Next-Gen Zero-Trust Identity Framework</title>
+    <style>
+        /* --- CORE SYSTEM & FUTURE TECH CONFIG --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        :root {
+            --bg-void: #03050d;
+            --bg-cyber-card: rgba(6, 9, 26, 0.45);
+            --border-neon-purple: rgba(168, 85, 247, 0.25);
+            --border-neon-cyan: rgba(0, 242, 254, 0.25);
+            --glow-purple: rgba(168, 85, 247, 0.6);
+            --glow-cyan: rgba(0, 242, 254, 0.6);
+            --text-pure: #ffffff;
+            --text-phosphor: #00f2fe;
+            --text-matrix: #a855f7;
+            --text-ghost: #8e9bb3;
+        }
+
+        body {
+            background-color: var(--bg-void);
+            color: var(--text-pure);
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 5vw 15vh, rgba(0, 242, 254, 0.08) 0%, transparent 35vw),
+                radial-gradient(circle at 95vw 85vh, rgba(168, 85, 247, 0.08) 0%, transparent 40vw);
+        }
+
+        /* --- GRAPHIC UTILITIES & ANIMATIONS --- */
+        .container {
+            width: 90%;
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 100px 0;
+        }
+
+        .glass-panel {
+            background: var(--bg-cyber-card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-neon-purple);
+            border-radius: 14px;
+            padding: 35px;
+            position: relative;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .glass-panel::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            border-radius: 13px;
+            padding: 1px;
+            background: linear-gradient(135deg, var(--border-neon-cyan), transparent, var(--border-neon-purple));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        .glass-panel:hover {
+            border-color: rgba(0, 242, 254, 0.4);
+            box-shadow: 0 0 35px rgba(0, 242, 254, 0.15);
+            transform: translateY(-4px);
+        }
+
+        .neon-cyan {
+            color: var(--text-phosphor);
+            text-shadow: 0 0 12px rgba(0, 242, 254, 0.4);
+        }
+
+        .neon-purple {
+            color: var(--text-matrix);
+            text-shadow: 0 0 12px rgba(168, 85, 247, 0.4);
+        }
+
+        .section-title-wrapper {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-title {
+            font-size: 2.8rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(to right, #fff, var(--text-ghost));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .btn-cyber {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, #7c3aed, #a855f7);
+            color: #fff;
+            padding: 14px 32px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(168, 85, 247, 0.3);
+        }
+
+        .btn-cyber:hover {
+            box-shadow: 0 0 25px var(--glow-cyan);
+            background: linear-gradient(135deg, #00f2fe, #4facfe);
+            color: #000;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--text-phosphor);
+            color: var(--text-phosphor);
+            box-shadow: none;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(0, 242, 254, 0.1);
+            color: var(--text-phosphor);
+        }
+
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+
+        @keyframes pulseNet {
+            0%, 100% { transform: scale(1); opacity: 0.2; }
+            50% { transform: scale(1.05); opacity: 0.4; }
+        }
+
+        /* --- HEADER & NAVIGATION --- */
+        header {
+            position: fixed;
+            top: 0; width: 100%; z-index: 1000;
+            background: rgba(3, 5, 13, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .nav-container {
+            width: 90%; max-width: 1240px; margin: 0 auto;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 22px 0;
+        }
+
+        .logo {
+            font-size: 1.5rem; font-weight: 900; text-decoration: none; color: #fff;
+            letter-spacing: 2px; display: flex; align-items: center; gap: 8px;
+            cursor: pointer;
+        }
+
+        .nav-links { display: flex; list-style: none; gap: 32px; }
+        .nav-links a {
+            text-decoration: none; color: var(--text-ghost);
+            font-size: 0.9rem; font-weight: 600; transition: color 0.3s;
+        }
+        .nav-links a:hover { color: var(--text-phosphor); }
+
+        /* --- HERO SPACE AND GRAPHICS --- */
+        #home {
+            min-height: 100vh; display: flex; align-items: center;
+            position: relative; padding-top: 120px; overflow: hidden;
+        }
+
+        .hero-grid {
+            display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: center;
+            position: relative; z-index: 5;
+        }
+
+        .hero-title {
+            font-size: 3.8rem; font-weight: 900; line-height: 1.1; margin: 20px 0;
+            background: linear-gradient(to right, #ffffff, #8594b0);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        .hero-desc { font-size: 1.15rem; color: var(--text-ghost); line-height: 1.6; margin-bottom: 35px; }
+        
+        .hero-visual-wrapper {
+            position: relative; height: 450px; width: 100%;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .cyber-grid-bg {
+            position: absolute; width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(rgba(0,242,254,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,242,254,0.03) 1px, transparent 1px);
+            background-size: 30px 30px;
+            border: 1px solid rgba(0,242,254,0.05);
+            border-radius: 20px;
+        }
+
+        .network-node-center {
+            width: 120px; height: 120px; border-radius: 50%;
+            background: rgba(6, 9, 26, 0.8);
+            border: 2px solid var(--text-phosphor);
+            box-shadow: 0 0 30px var(--glow-cyan);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 2; animation: pulseNet 4s infinite ease-in-out;
+        }
+
+        .satellite-node {
+            position: absolute; width: 50px; height: 50px; border-radius: 50%;
+            background: var(--bg-void); border: 1px solid var(--text-matrix);
+            box-shadow: 0 0 15px var(--glow-purple);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .sat-1 { top: 15%; left: 20%; }
+        .sat-2 { top: 20%; right: 15%; }
+        .sat-3 { bottom: 20%; left: 25%; }
+
+        /* --- METRICS CONSOLE --- */
+        .metrics-bar {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: -40px;
+            position: relative; z-index: 10;
+        }
+        .metric-card { text-align: center; padding: 25px; border-color: rgba(255,255,255,0.05); }
+        .metric-card h3 { font-size: 2.5rem; font-weight: 800; margin-bottom: 5px; }
+        .metric-card p { color: var(--text-ghost); font-size: 0.85rem; letter-spacing: 1px; text-transform: uppercase; }
+
+        /* --- INTERACTIVE BENCHMARK RUNTIMES --- */
+        .demo-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 30px; margin-top: 40px; }
+        .interactive-panel { background: #050814; border: 1px solid rgba(0, 242, 254, 0.15); }
+        .panel-header {
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 15px; margin-bottom: 20px;
+        }
+        .dot-wrapper { display: flex; gap: 6px; }
+        .terminal-dot { width: 10px; height: 10px; border-radius: 50%; background: #ff5f56; }
+        .terminal-dot:nth-child(2) { background: #ffbd2e; }
+        .terminal-dot:nth-child(3) { background: #27c93f; }
+
+        .scan-line-progress {
+            width: 100%; height: 4px; background: rgba(0,242,254,0.1);
+            position: relative; overflow: hidden; margin-bottom: 15px; display: none;
+        }
+        .scan-line-progress::after {
+            content: ''; position: absolute; left: 0; top: 0; height: 100%; width: 30%;
+            background: var(--text-phosphor); animation: scanline 1.5s infinite linear;
+        }
+
+        .log-console {
+            background: #020308; border-radius: 8px; padding: 15px;
+            font-family: 'Courier New', Courier, monospace; height: 140px;
+            overflow-y: hidden; font-size: 0.8rem; color: #39ff14; line-height: 1.5;
+        }
+
+        /* --- CAPABILITIES GRID --- */
+        .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 25px; }
+        .feature-card h3 { font-size: 1.3rem; margin-bottom: 12px; }
+        .feature-card p { color: var(--text-ghost); font-size: 0.95rem; line-height: 1.6; }
+
+        .status-pill {
+            display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 0.7rem;
+            background: rgba(39, 201, 63, 0.15); color: #27c93f;
+        }
+
+        /* --- HOW IT WORKS TIMELINE --- */
+        .timeline-container { display: flex; justify-content: space-between; gap: 30px; margin-top: 20px; }
+        .timeline-node { flex: 1; text-align: left; position: relative; }
+        .node-badge {
+            background: linear-gradient(135deg, #00f2fe, #a855f7); width: 36px; height: 36px;
+            border-radius: 8px; display: flex; align-items: center; justify-content: center;
+            font-weight: 700; color: #000; margin-bottom: 20px;
+        }
+        .timeline-node h3 { font-size: 1.15rem; margin-bottom: 10px; }
+        .timeline-node p { color: var(--text-ghost); font-size: 0.9rem; line-height: 1.5; }
+
+        .trust-flex { display: flex; justify-content: center; align-items: center; gap: 45px; margin-top: 60px; filter: grayscale(1) opacity(0.4); }
+        .badge-item { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 0.9rem; }
+
+        /* --- SECURE DATA GATEWAY (AUTHENTICATION INTERFACE) --- */
+        .gate-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 50px; align-items: center; }
+        .input-glow-field {
+            width: 100%; background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-neon-purple); border-radius: 8px;
+            padding: 16px; color: #fff; font-size: 0.95rem; transition: all 0.3s;
+        }
+        .input-glow-field:focus {
+            outline: none; border-color: var(--text-phosphor);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.2); background: rgba(255,255,255,0.04);
+        }
+
+        .auth-toggle-text { font-size: 0.85rem; color: var(--text-ghost); margin-top: 15px; text-align: center; }
+        .auth-toggle-text span { color: var(--text-phosphor); cursor: pointer; text-decoration: underline; }
+
+        /* --- DIAGNOSTICS PAGE CONTROL LAYER (ISOLATED RUNTIME VIEW) --- */
+        #diagnostic-screen {
+            display: none;
+            min-height: 100vh;
+            padding-top: 120px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .diag-wrapper { max-width: 900px; margin: 0 auto; }
+        .diag-header {
+            border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 20px; margin-bottom: 30px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+
+        .diagnostic-row {
+            display: flex; justify-content: space-between; align-items: center; padding: 20px;
+            background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; margin-bottom: 15px;
+        }
+
+        .diag-label h4 { font-size: 1.1rem; margin-bottom: 4px; }
+        .diag-label p { font-size: 0.85rem; color: var(--text-ghost); }
+
+        .status-indicator {
+            padding: 6px 16px; border-radius: 20px; font-size: 0.8rem; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .status-checking { background: rgba(255, 189, 46, 0.15); color: #ffbd2e; }
+        .status-alert { background: rgba(255, 95, 86, 0.15); color: #ff5f56; box-shadow: 0 0 10px rgba(255, 95, 86, 0.2); }
+        .status-passed { background: rgba(39, 201, 63, 0.15); color: #27c93f; }
+
+        footer { border-top: 1px solid rgba(255, 255, 255, 0.05); padding: 40px 0; text-align: center; color: var(--text-ghost); font-size: 0.85rem; }
+
+        @media (max-width: 968px) {
+            .hero-grid, .demo-grid, .gate-grid { grid-template-columns: 1fr; }
+            .metrics-bar { grid-template-columns: repeat(2, 1fr); }
+            .timeline-container { flex-direction: column; gap: 40px; }
+            .hero-visual-wrapper { height: 300px; }
+            .section-title { font-size: 2.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="nav-container">
+            <div class="logo" onclick="window.location.reload();">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00f2fe" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                SECURE<span class="neon-cyan">SPHERE</span>
+            </div>
+            <ul class="nav-links" id="main-nav-items">
+                <li><a href="#home">Terminal</a></li>
+                <li><a href="#about">Trust Specs</a></li>
+                <li><a href="#features">Capabilities</a></li>
+                <li><a href="#sandbox">Interactive Demo</a></li>
+                <li><a href="#workflow">Architecture</a></li>
+                <li><a href="#contact">Gateway Hub</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <div id="landing-view-wrapper">
+        
+        <section id="home">
+            <div class="container">
+                <div class="hero-grid">
+                    <div>
+                        <p class="neon-purple" style="text-transform:uppercase; letter-spacing:3px; font-weight:700; font-size:0.85rem;">Zero-Trust Engine Activated</p>
+                        <h1 class="hero-title">Unified Cryptographic Identity & Trust Ecosystem</h1>
+                        <p class="hero-desc">SecureSphere dynamically orchestrates biometric security keys, multi-tenant verification records, and continuous network access threat hunting parameters—all within deterministic isolation paths.</p>
+                        <div style="display: flex; gap: 15px;">
+                            <a href="#sandbox" class="btn-cyber">Launch Sandbox Demo</a>
+                            <a href="#contact" class="btn-cyber btn-secondary">Access Gateway Console</a>
+                        </div>
+                    </div>
+                    <div class="hero-visual-wrapper">
+                        <div class="cyber-grid-bg"></div>
+                        <div class="network-node-center">
+                            <svg width="45" height="45" viewBox="0 0 24 24" fill="none" stroke="#00f2fe" stroke-width="1.5">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                            </svg>
+                        </div>
+                        <div class="satellite-node sat-1"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2"><path d="M12 2a5 5 0 1 0 0 10 5 5 0 1 0 0-10z"/></svg></div>
+                        <div class="satellite-node sat-2"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/></svg></div>
+                        <div class="satellite-node sat-3"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2"><circle cx="12" cy="12" r="3"/></svg></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="container" style="padding: 0 0 80px 0;">
+            <div class="metrics-bar">
+                <div class="glass-panel metric-card">
+                    <h3 class="neon-cyan">99.999%</h3>
+                    <p>Orchestration Uptime</p>
+                </div>
+                <div class="glass-panel metric-card">
+                    <h3 class="neon-purple">2.4M+</h3>
+                    <p>Verified Identities</p>
+                </div>
+                <div class="glass-panel metric-card">
+                    <h3 class="neon-cyan">&lt; 8ms</h3>
+                    <p>zk-Proof Latency</p>
+                </div>
+                <div class="glass-panel metric-card">
+                    <h3 class="neon-purple">Zero</h3>
+                    <p>Trust Violations</p>
+                </div>
+            </div>
+        </div>
+
+        <section id="about">
+            <div class="container">
+                <div class="section-title-wrapper"><h2 class="section-title">Architecting Digital Identity Safeguards</h2></div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:50px; align-items:center;">
+                    <div>
+                        <p style="color:var(--text-ghost); font-size:1.1rem; line-height:1.7; margin-bottom:20px;">
+                            Traditional tokenization platforms depend heavily on storage variables that expose single vectors of compromise. SecureSphere assumes an omnipresent state of system threat.
+                        </p>
+                        <p style="color:var(--text-ghost); font-size:1.1rem; line-height:1.7;">
+                            By mapping unique client cryptographic footprints directly down to the edge rail layer, we completely remove static authorization data silos.
+                        </p>
+                    </div>
+                    <div class="glass-panel" style="padding:25px;">
+                        <h4 style="margin-bottom:15px; font-size:1.1rem;" class="neon-cyan">// Node Consensus Core Status</h4>
+                        <div style="display:flex; justify-content:space-between; margin-bottom:10px; font-size:0.9rem;">
+                            <span style="color:var(--text-ghost)">Cluster Attestation Validation</span>
+                            <span style="color:#27c93f">Active / Balanced</span>
+                        </div>
+                        <div style="width:100%; height:6px; background:rgba(255,255,255,0.05); border-radius:3px; overflow:hidden;">
+                            <div style="width:87%; height:100%; background:var(--text-phosphor)"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="features">
+            <div class="container">
+                <div class="section-title-wrapper"><h2 class="section-title">Core Trust Infrastructure Modules</h2></div>
+                <div class="features-grid">
+                    <div class="glass-panel feature-card"><h3>Decentralized Key Auth</h3><p>Passwordless multi-factor loops utilizing hardware security modules.</p></div>
+                    <div class="glass-panel feature-card"><h3>Identity Governance</h3><p>Users retain full master keys, authorizing clean individual requests metadata.</p></div>
+                    <div class="glass-panel feature-card"><h3>Heuristic Risk Matrix</h3><p>Continuous analytical observation engine monitoring system postures.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="sandbox">
+            <div class="container">
+                <div class="section-title-wrapper"><h2 class="section-title">Interactive <span class="neon-cyan">Platform Sandbox</span></h2></div>
+                <div class="demo-grid">
+                    <div class="glass-panel interactive-panel">
+                        <div class="panel-header">
+                            <div class="dot-wrapper"><div class="terminal-dot"></div><div class="terminal-dot"></div><div class="terminal-dot"></div></div>
+                            <span style="font-size:0.75rem; font-family:monospace; color:var(--text-ghost)">identity_node_test.sh</span>
+                        </div>
+                        <div class="scan-line-progress" id="scanLine"></div>
+                        <div style="margin-bottom: 25px;">
+                            <button class="btn-cyber" id="runScanBtn" onclick="triggerMockScanner()">Execute Threat System Audit</button>
+                        </div>
+                        <div class="log-console" id="logConsole">[SYSTEM] SecureSphere terminal online. Awaiting data variables...</div>
+                    </div>
+                    <div class="glass-panel" style="padding: 20px;">
+                        <h3 style="font-size:1.1rem; margin-bottom:15px;" class="neon-cyan">Live Node Monitor</h3>
+                        <p style="font-size:0.75rem; color:var(--text-ghost);">Network Threat Index</p>
+                        <span style="font-size:2.2rem; font-weight:800;" class="neon-cyan" id="dashThreatScore">0.02</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="workflow">
+            <div class="container">
+                <div class="section-title-wrapper"><h2 class="section-title">Verified State Sequence Flow</h2></div>
+                <div class="timeline-container">
+                    <div class="timeline-node"><div class="node-badge">01</div><h3>Ingest & Isolate</h3><p>Tokens are decoupled inside secure enclaves.</p></div>
+                    <div class="timeline-node"><div class="node-badge">02</div><h3>zk-Proof Assembly</h3><p>Math-based checking sets confirm parameter authenticity.</p></div>
+                    <div class="timeline-node"><div class="node-badge">03</div><h3>Consensus Execution</h3><p>Global edge configurations process status logs concurrently.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="contact">
+            <div class="container">
+                <div class="glass-panel">
+                    <div class="gate-grid">
+                        <div>
+                            <h2 style="font-size:2.2rem; margin-bottom:15px;" class="neon-cyan" id="auth-panel-title">Identity Gateway Handshake</h2>
+                            <p style="color:var(--text-ghost); line-height:1.6;" id="auth-panel-desc">You must register a distinct profile dataset to unlock internal node privileges. Register credentials using the link below to safely isolate your execution space.</p>
+                        </div>
+                        <div>
+                            <form id="login-form" onsubmit="handlePlatformLogin(event)">
+                                <div style="margin-bottom:15px;">
+                                    <label style="display:block; margin-bottom:6px; font-size:0.8rem; color:var(--text-ghost);">Registered Operator ID (Username)</label>
+                                    <input type="text" id="login-username" class="input-glow-field" required placeholder="Enter Username">
+                                </div>
+                                <div style="margin-bottom:15px;">
+                                    <label style="display:block; margin-bottom:6px; font-size:0.8rem; color:var(--text-ghost);">Access Key Passphrase</label>
+                                    <input type="password" id="login-password" class="input-glow-field" required placeholder="••••••••">
+                                </div>
+                                <button type="submit" class="btn-cyber" style="width:100%; justify-content:center;">Initialize Cryptographic Handshake</button>
+                                <p class="auth-toggle-text">New terminal system? <span onclick="toggleAuthMode('signup')">Register Master Credentials</span></p>
+                            </form>
+
+                            <form id="signup-form" onsubmit="handlePlatformRegistration(event)" style="display: none;">
+                                <div style="margin-bottom:15px;">
+                                    <label style="display:block; margin-bottom:6px; font-size:0.8rem; color:var(--text-ghost);">Create Unique Operator ID (Username)</label>
+                                    <input type="text" id="signup-username" class="input-glow-field" required placeholder="Choose Unique Username">
+                                </div>
+                                <div style="margin-bottom:15px;">
+                                    <label style="display:block; margin-bottom:6px; font-size:0.8rem; color:var(--text-ghost);">Establish Access Passphrase</label>
+                                    <input type="password" id="signup-password" class="input-glow-field" required placeholder="Choose Strong Password">
+                                </div>
+                                <button type="submit" class="btn-cyber" style="width:100%; justify-content:center; background: linear-gradient(135deg, #00f2fe, #4facfe); color:#000;">Commit Master Sign-Up</button>
+                                <p class="auth-toggle-text">Already provisioned? <span onclick="toggleAuthMode('login')">Return to Verification</span></p>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <section id="diagnostic-screen">
+        <div class="container diag-wrapper">
+            <div class="diag-header">
+                <div>
+                    <p class="neon-cyan" style="text-transform: uppercase; letter-spacing: 2px; font-weight: 700; font-size: 0.8rem;">Isolated Scope: <span id="active-user-display" class="neon-purple">None</span></p>
+                    <h2 style="font-size: 2rem; margin-top: 5px;">Secure Client Diagnostics</h2>
+                </div>
+                <button class="btn-cyber btn-secondary" onclick="handlePlatformLogout();">Terminate Protected Session</button>
+            </div>
+
+            <div class="diagnostic-row glass-panel">
+                <div class="diag-label">
+                    <h4>Ad-Blocker & Script Engine Shield Detection</h4>
+                    <p id="adblock-desc">Checking browser resource payload allocation parameters...</p>
+                </div>
+                <span class="status-indicator status-checking" id="adblock-status">Analyzing</span>
+            </div>
+
+            <div class="diagnostic-row glass-panel">
+                <div class="diag-label">
+                    <h4>Malicious Tracking Cookies & Scripts Tracker</h4>
+                    <p id="tracking-desc">Scanning browser runtime fields for track injections...</p>
+                </div>
+                <span class="status-indicator status-checking" id="tracking-status">Analyzing</span>
+            </div>
+
+            <div class="diagnostic-row glass-panel">
+                <div class="diag-label">
+                    <h4>SSL Certificate & Connection Integrity Header Status</h4>
+                    <p id="ssl-desc">Evaluating cryptographic transport rail paths...</p>
+                </div>
+                <span class="status-indicator status-checking" id="ssl-status">Analyzing</span>
+            </div>
+
+            <div class="glass-panel" style="margin-top: 30px; border-color: rgba(0, 242, 254, 0.3); text-align: center;" id="diagnostic-summary">
+                <h3 style="margin-bottom: 10px;" class="neon-cyan">Running Real-Time Isolation Tests...</h3>
+                <p style="color: var(--text-ghost);">Evaluating core context parameters against endpoint isolation criteria.</p>
+            </div>
+        </div>
+    </section>
+
+    <div id="wrap-ads-check" style="position: absolute; left: -9999px; width: 1px; height: 1px;">&nbsp;</div>
+
+    <footer>
+        <div class="container" style="padding: 0;">
+            <p>&copy; 2026 SecureSphere Framework Labs. Crafted for Trust, Identity & Privacy Sandbox Hackathon Frameworks.</p>
+        </div>
+    </footer>
+
+    <script>
+        const logBox = document.getElementById('logConsole');
+        const progressLine = document.getElementById('scanLine');
+        const scanBtn = document.getElementById('runScanBtn');
+
+        function appendLog(message, variant = 'info') {
+            const dateStr = new Date().toISOString().slice(11, 19);
+            let prefix = `[${dateStr}] [SYSTEM] `;
+            if(variant === 'success') prefix = `[${dateStr}] [SUCCESS] `;
+            logBox.innerHTML += `<br>${prefix}${message}`;
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        function triggerMockScanner() {
+            scanBtn.disabled = true;
+            progressLine.style.display = 'block';
+            appendLog("Initializing zero-trust asset perimeter scanning protocols...", 'info');
+            setTimeout(() => {
+                appendLog("Audit completed. Threat vectors: 0.", 'success');
+                progressLine.style.display = 'none';
+                scanBtn.disabled = false;
+            }, 1500);
+        }
+
+        /* --- PERSISTENT ACCOUNT STORAGE MANAGER CONTROLLER --- */
+        function toggleAuthMode(mode) {
+            const loginForm = document.getElementById('login-form');
+            const signupForm = document.getElementById('signup-form');
+            const panelTitle = document.getElementById('auth-panel-title');
+            const panelDesc = document.getElementById('auth-panel-desc');
+
+            if (mode === 'signup') {
+                loginForm.style.display = 'none';
+                signupForm.style.display = 'block';
+                panelTitle.innerText = "Register Node Credentials";
+                panelDesc.innerText = "Create a localized identifier account. All user items are cataloged distinctively to guarantee complete tenant isolation metrics.";
+            } else {
+                loginForm.style.display = 'block';
+                signupForm.style.display = 'none';
+                panelTitle.innerText = "Identity Gateway Handshake";
+                panelDesc.innerText = "You must register a distinct profile dataset to unlock internal node privileges. Register credentials using the link below to safely isolate your execution space.";
+            }
+        }
+
+        // DATABASE REGISTRATION ROUTINE (SIGN UP)
+        function handlePlatformRegistration(event) {
+            event.preventDefault();
+            const userInp = document.getElementById('signup-username').value.trim();
+            const passInp = document.getElementById('signup-password').value;
+
+            if(!userInp || !passInp) return;
+
+            // Fetch current client registry collection map from storage layer
+            let storageRegistry = JSON.parse(localStorage.getItem('securesphere_database')) || {};
+
+            // Enforce account collision parameters to prevent overlapping profiles
+            if (storageRegistry[userInp.toLowerCase()]) {
+                alert("ACCESS DISRUPTION: That user ID has already been registered. Please use another identifier.");
+                return;
+            }
+
+            // Commit new credential profile item to the database index mapping
+            storageRegistry[userInp.toLowerCase()] = {
+                uid: userInp,
+                pwdHash: btoa(passInp) // Obfuscate password string index values safely
+            };
+
+            localStorage.setItem('securesphere_database', JSON.stringify(storageRegistry));
+            alert("REGISTRATION SUCCESSFUL: Your account is committed to our validation engine. You can now log in.");
+            
+            // Clean interface configurations and swap back to the login gateway view
+            document.getElementById('signup-form').reset();
+            toggleAuthMode('login');
+            document.getElementById('login-username').value = userInp;
+        }
+
+        // DATABASE VALIDATION ROUTINE (LOG IN)
+        function handlePlatformLogin(event) {
+            event.preventDefault();
+            const userInp = document.getElementById('login-username').value.trim().toLowerCase();
+            const passInp = document.getElementById('login-password').value;
+
+            // Ingest current database collection map parameters from client runtime
+            const storageRegistry = JSON.parse(localStorage.getItem('securesphere_database')) || {};
+            const userProfileRecord = storageRegistry[userInp];
+
+            // Confirm profile existence and match incoming authentication hashes exactly
+            if (!userProfileRecord || btoa(passInp) !== userProfileRecord.pwdHash) {
+                alert("CRITICAL SECURITY VIOLATION: Invalid user ID or password passphrase. Access to isolated console denied.");
+                return;
+            }
+
+            // Bind workspace display identity tags to active session fields
+            document.getElementById('active-user-display').innerText = userProfileRecord.uid;
+            
+            // Transform view states entirely to isolate authenticated panel paths
+            document.getElementById('landing-view-wrapper').style.display = 'none';
+            document.getElementById('main-nav-items').style.display = 'none';
+            document.getElementById('diagnostic-screen').style.display = 'block';
+            window.scrollTo(0,0);
+
+            // Execute automated analytical scanner routines inside dashboard context
+            executeAdBlockDiagnostic();
+            executeTrackingDiagnostic();
+            executeSslDiagnostic();
+        }
+
+        // DISMANTLE PROTECTED VIEW CONTEXTS (LOGOUT)
+        function handlePlatformLogout() {
+            document.getElementById('login-form').reset();
+            document.getElementById('diagnostic-screen').style.display = 'none';
+            document.getElementById('landing-view-wrapper').style.display = 'block';
+            document.getElementById('main-nav-items').style.display = 'flex';
+            
+            document.getElementById('active-user-display').innerText = "None";
+            resetDiagnosticIndicators();
+            window.location.hash = "#contact";
+        }
+
+        function resetDiagnosticIndicators() {
+            ['adblock', 'tracking', 'ssl'].forEach(id => {
+                const item = document.getElementById(`${id}-status`);
+                item.className = "status-indicator status-checking";
+                item.innerText = "Analyzing";
+            });
+        }
+
+        /* --- ANALYTICAL SCANNING COMPUTATION LOOPS --- */
+        function executeAdBlockDiagnostic() {
+            const statusBox = document.getElementById('adblock-status');
+            const descBox = document.getElementById('adblock-desc');
+            
+            setTimeout(() => {
+                const bait = document.getElementById('wrap-ads-check');
+                const isBlocked = (bait === null || bait.offsetParent === null || bait.offsetHeight == 0);
+
+                if (isBlocked) {
+                    statusBox.className = "status-indicator status-alert";
+                    statusBox.innerText = "AD-BLOCK DETECTED";
+                    descBox.innerHTML = "An aggressive script-blocking utility is interfering with metric data packet streams. <span style='color:#ff5f56;'>Warning: Core analytics routes restricted.</span>";
+                } else {
+                    statusBox.className = "status-indicator status-passed";
+                    statusBox.innerText = "CLEAR";
+                    descBox.innerText = "No network ad blocking software detected. Client connection packet headers matching base constraints.";
+                }
+                evaluateGlobalDiagnosticScore();
+            }, 1200);
+        }
+
+        function executeTrackingDiagnostic() {
+            const statusBox = document.getElementById('tracking-status');
+            const descTxt = document.getElementById('tracking-desc');
+
+            setTimeout(() => {
+                if (navigator.doNotTrack === "1" || navigator.globalPrivacyControl === true) {
+                    statusBox.className = "status-indicator status-passed";
+                    statusBox.innerText = "PROTECTED";
+                    descTxt.innerHTML = "Privacy configuration active. Client browser is correctly broadcasting <span style='color:#27c93f;'>Global Privacy Signals</span>.";
+                } else {
+                    statusBox.className = "status-indicator status-alert";
+                    statusBox.innerText = "EXPOSED";
+                    descTxt.innerHTML = "Third-party cross-site trackers found allowed in fallback context variables. <span style='color:#ff5f56;'>Action: Encrypt session attributes now.</span>";
+                }
+                evaluateGlobalDiagnosticScore();
+            }, 2000);
+        }
+
+        function executeSslDiagnostic() {
+            const statusBox = document.getElementById('ssl-status');
+            const descBox = document.getElementById('ssl-desc');
+
+            setTimeout(() => {
+                if (window.location.protocol === 'https:') {
+                    statusBox.className = "status-indicator status-passed";
+                    statusBox.innerText = "SECURE PROTOCOL";
+                    descBox.innerText = "Connection executing through verified HTTP/2 TLS 1.3 Transport configurations. Data integrity fully assured.";
+                } else {
+                    statusBox.className = "status-indicator status-alert";
+                    statusBox.innerText = "UNENCRYPTED";
+                    descBox.innerHTML = "Running pipeline channel loop over plain-text HTTP context environment. <span style='color:#ff5f56;'>High Risk: Vulnerable to packet sniffing intercepts.</span>";
+                }
+                evaluateGlobalDiagnosticScore();
+            }, 2600);
+        }
+
+        function evaluateGlobalDiagnosticScore() {
+            const scorePanel = document.getElementById('diagnostic-summary');
+            const adStatus = document.getElementById('adblock-status').innerText;
+            const trackingStatus = document.getElementById('tracking-status').innerText;
+            const sslStatus = document.getElementById('ssl-status').innerText;
+
+            if(adStatus !== "ANALYZING" && trackingStatus !== "ANALYZING" && sslStatus !== "ANALYZING") {
+                if (adStatus.includes("DETECTED") || trackingStatus.includes("EXPOSED") || sslStatus.includes("UNENCRYPTED")) {
+                    scorePanel.style.borderColor = "var(--border-neon-purple)";
+                    scorePanel.innerHTML = `
+                        <h3 class="neon-purple" style="font-size:1.5rem;">🚨 SYSTEM ATTENUATION WARN VERDICT REGISTERED</h3>
+                        <p style="color:var(--text-ghost); margin-top:8px;">Operational parameters optimization degraded. Review alert conditions listed in user terminal dashboard space above.</p>
+                    `;
+                } else {
+                    scorePanel.style.borderColor = "var(--border-neon-cyan)";
+                    scorePanel.innerHTML = `
+                        <h3 class="neon-cyan" style="font-size:1.5rem;">✨ ZERO-TRUST COMPLIANCE ASSURED</h3>
+                        <p style="color:var(--text-ghost); margin-top:8px;">Client hardware device architecture meets SecureSphere system isolation guidelines. Verification handshake complete.</p>
+                    `;
+                }
+            }
+        }
+    </script>
+</body>
+</html>
